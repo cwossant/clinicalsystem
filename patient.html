@@ -59,9 +59,30 @@
     .appt-card .when span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
     .appt-card .bar { width: 4px; align-self: stretch; border-radius: 4px; }
 
+    @media (max-width: 860px) {
+      .topbar { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+      .topbar .spacer { display: none; }
+      .topbar .nav {
+        order: 3; margin-left: 0; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px; border-top: 1px solid var(--border); padding-top: 8px;
+      }
+      .topbar .nav button { white-space: nowrap; }
+      .user-chip { margin-left: auto; }
+      .wrap { padding: 22px 16px 60px; }
+    }
     @media (max-width: 640px) {
-      .topbar .nav button { padding: 8px 10px; }
+      .topbar .nav button { padding: 8px 12px; }
       .appt-card { flex-wrap: wrap; }
+      .appt-card .when { min-width: 52px; }
+      .page-head h1 { font-size: 22px; }
+      .steps { gap: 4px; }
+      .step .arrow { display: none; }
+    }
+    @media (max-width: 480px) {
+      .user-chip .small { display: none; }
+      .provider-grid, .service-grid { grid-template-columns: 1fr; }
+      .slot-grid { grid-template-columns: repeat(auto-fill, minmax(80px,1fr)); }
+      #summary .grid { grid-template-columns: 1fr !important; }
     }
   </style>
 </head>

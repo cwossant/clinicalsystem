@@ -157,3 +157,44 @@ textarea { resize: vertical; min-height: 76px; }
 /* scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #cfd8e6; border-radius: 10px; border: 2px solid var(--bg); }
+
+/* ============================================================
+   Responsive base layer (shared across all pages)
+   ============================================================ */
+
+/* Prevent iOS text auto-inflation and horizontal overflow */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, svg, video, canvas { max-width: 100%; height: auto; }
+
+/* Make wide tables scroll horizontally instead of breaking the layout.
+   Wrap any <table> in an element with class="table-scroll" (or the shared
+   rule below will let the table itself scroll when placed in a card). */
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll table { min-width: 560px; }
+
+/* Comfortable tap targets on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .btn { padding: 11px 16px; }
+  .btn.sm { padding: 8px 12px; }
+  input, select, textarea { font-size: 16px; } /* avoids iOS zoom on focus */
+}
+
+/* ---------- Tablet / small laptop ---------- */
+@media (max-width: 768px) {
+  .row { flex-wrap: wrap; }
+  .modal { max-width: 100%; border-radius: 16px; }
+  #toasts { left: 12px; right: 12px; bottom: 12px; align-items: stretch; }
+  .toast { max-width: none; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 560px) {
+  .card { padding: 16px; border-radius: 14px; }
+  .brand { font-size: 16px; }
+  .brand .logo { width: 30px; height: 30px; }
+  .modal { padding: 18px; }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn { width: 100%; }
+  th, td { padding: 10px 8px; }
+}

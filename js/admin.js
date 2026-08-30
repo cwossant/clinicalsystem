@@ -18,11 +18,21 @@
   let current = "dashboard";
   let scheduleDate = toDateStr(new Date());
 
+  // --- mobile sidebar drawer ---
+  const side = document.getElementById("side");
+  const menuBtn = document.getElementById("menuBtn");
+  const sideBackdrop = document.getElementById("sideBackdrop");
+  function openSide() { side.classList.add("open"); sideBackdrop.classList.add("open"); }
+  function closeSide() { side.classList.remove("open"); sideBackdrop.classList.remove("open"); }
+  if (menuBtn) menuBtn.onclick = openSide;
+  if (sideBackdrop) sideBackdrop.onclick = closeSide;
+
   nav.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-view]");
     if (!b) return;
     current = b.dataset.view;
     [...nav.children].forEach(x => x.classList.toggle("active", x === b));
+    closeSide();
     render();
   });
 
@@ -158,7 +168,7 @@
         <select id="fStatus"><option value="">All statuses</option>${STATUSES.map(s => `<option value="${s}" ${apFilter.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
         <select id="fProv"><option value="">All providers</option>${providers.map(p => `<option value="${p.id}" ${apFilter.provider === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
       </div>
-      <div class="card" style="padding:6px 16px;"><table id="apTable"></table></div>`;
+      <div class="card" style="padding:6px 16px;"><div class="table-scroll"><table id="apTable"></table></div></div>`;
 
     const q = document.getElementById("q");
     q.oninput = () => { apFilter.q = q.value; drawTable(); };
@@ -445,7 +455,7 @@
     const all = Store.getAppointments();
     main.innerHTML = `
       <div class="page-head"><div><h1>Patients</h1><p>${users.length} registered patient(s)</p></div></div>
-      <div class="card" style="padding:6px 16px;">
+      <div class="card" style="padding:6px 16px;"><div class="table-scroll">
         <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>DOB</th><th>Appointments</th></tr></thead>
         <tbody>${users.length ? users.map(u => {
           const cnt = all.filter(a => a.userId === u.id).length;
@@ -455,7 +465,7 @@
             <td><span class="badge confirmed">${cnt}</span></td>
           </tr>`;
         }).join("") : `<tr><td><div class="empty">No patients yet.</div></td></tr>`}</tbody></table>
-      </div>`;
+      </div></div>`;
   }
 
   /* ===================== AUDIT LOG ===================== */
