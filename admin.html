@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSlot — Staff Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .layout { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+    .side {
+      background: #0f1e3d; color: #cdd7ea; padding: 20px 16px; position: sticky; top: 0; height: 100vh;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .side .brand { color: #fff; margin-bottom: 22px; padding: 0 6px; }
+    .side .brand small { color: #7f92b5; }
+    .side .brand .logo { background: linear-gradient(135deg,#3b82f6,#0891b2); }
+    .side nav button {
+      width: 100%; text-align: left; border: none; background: transparent; color: #aab8d4; font: inherit;
+      font-weight: 600; font-size: 14px; padding: 11px 14px; border-radius: 11px; cursor: pointer; display: flex; align-items: center; gap: 11px; transition: .14s;
+    }
+    .side nav button:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .side nav button.active { background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff; box-shadow: 0 6px 16px rgba(37,99,235,.4); }
+    .side .foot { margin-top: auto; border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; }
+    .side .foot .who { font-size: 13px; color: #dbe4f5; font-weight: 600; padding: 0 6px 10px; }
+
+    .main { padding: 24px 30px 60px; overflow: auto; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; gap: 16px; flex-wrap: wrap; }
+    .page-head h1 { font-size: 25px; }
+    .page-head p { color: var(--text-soft); margin-top: 4px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .kpi .lbl { font-size: 12.5px; color: var(--text-soft); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .kpi .val { font-size: 30px; font-weight: 800; margin-top: 6px; }
+    .kpi .ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; }
+
+    .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    .list-row { display: flex; align-items: center; gap: 14px; padding: 12px 6px; border-bottom: 1px solid var(--border); }
+    .list-row:last-child { border-bottom: none; }
+    .time-chip { font-weight: 700; font-size: 13.5px; min-width: 72px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 12px; font-size: 13.5px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+    tbody tr:hover { background: var(--surface-2); }
+
+    .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .toolbar input, .toolbar select { width: auto; min-width: 160px; }
+
+    /* charts */
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+    .bars { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 10px; }
+    .bars .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+    .bars .bar { width: 100%; max-width: 42px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg,#3b82f6,#2563eb); transition: height .5s ease; position: relative; }
+    .bars .bar span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 700; color: var(--text-soft); }
+    .bars .bar-col .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .donut-wrap { display: flex; align-items: center; gap: 22px; }
+    .donut { width: 150px; height: 150px; border-radius: 50%; flex: none; }
+    .legend { display: grid; gap: 10px; }
+    .legend .li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .legend .dot { width: 12px; height: 12px; border-radius: 4px; }
+    .legend .li b { margin-left: auto; }
+
+    .hbar { margin-bottom: 12px; }
+    .hbar .top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .hbar .track { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+    .hbar .fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg,#0891b2,#2563eb); transition: width .5s; }
+
+    /* logs */
+    .log-item { display: flex; gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--border); align-items: flex-start; }
+    .log-item:last-child { border-bottom: none; }
+    .log-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; flex: none; }
+    .log-item .msg { font-size: 13.5px; }
+    .log-item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .day-nav { display: flex; align-items: center; gap: 8px; }
+    .day-nav .cur { font-weight: 700; min-width: 200px; text-align: center; }
+
+    @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; } .side .foot { margin: 0; border: none; padding: 0; } .kpis { grid-template-columns: repeat(2,1fr); } .cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <div class="brand"><div class="logo">✚</div><div>MediSlot<small>Staff Console</small></div></div>
+      <nav id="nav">
+        <button data-view="dashboard" class="active">📊 Dashboard</button>
+        <button data-view="schedule">🗓️ Schedule</button>
+        <button data-view="appointments">📋 Appointments</button>
+        <button data-view="analytics">📈 Analytics</button>
+        <button data-view="providers">🩺 Providers</button>
+        <button data-view="patients">👥 Patients</button>
+        <button data-view="logs">🧾 Audit Log</button>
+      </nav>
+      <div class="foot">
+        <div class="who" id="who"></div>
+        <button class="btn ghost sm block" id="logout" style="color:#cdd7ea;border-color:rgba(255,255,255,.15);background:transparent;">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main" id="main"></main>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

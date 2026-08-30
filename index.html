@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSlot — Clinical Scheduling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .landing { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+    .hero {
+      position: relative; padding: 54px 56px; color: #fff; overflow: hidden;
+      background: linear-gradient(140deg, #1e40af 0%, #2563eb 45%, #0891b2 100%);
+      display: flex; flex-direction: column;
+    }
+    .hero .blob { position: absolute; border-radius: 50%; filter: blur(6px); opacity: .18; background: #fff; }
+    .hero .b1 { width: 320px; height: 320px; top: -80px; right: -60px; }
+    .hero .b2 { width: 220px; height: 220px; bottom: -60px; left: -40px; opacity: .12; }
+    .hero .brand { color: #fff; }
+    .hero .brand small { color: rgba(255,255,255,.75); }
+    .hero .logo { background: rgba(255,255,255,.16); }
+    .hero-body { margin-top: auto; margin-bottom: auto; position: relative; z-index: 2; }
+    .hero h1 { font-size: 40px; font-weight: 800; margin-bottom: 16px; max-width: 15ch; }
+    .hero p.lead { font-size: 16px; color: rgba(255,255,255,.9); max-width: 42ch; }
+    .hero .stats { display: flex; gap: 28px; margin-top: 34px; }
+    .hero .stat b { font-size: 26px; display: block; }
+    .hero .stat span { font-size: 12.5px; color: rgba(255,255,255,.8); }
+    .feature-list { margin-top: 30px; display: grid; gap: 10px; }
+    .feature-list div { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,.92); }
+    .feature-list .tick { width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 12px; }
+
+    .panel { display: grid; place-items: center; padding: 40px; }
+    .panel-inner { width: 100%; max-width: 400px; }
+    .role-switch { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 22px; }
+    .role-switch button { flex: 1; border: none; background: transparent; padding: 10px; border-radius: 9px; font: inherit; font-weight: 600; font-size: 13.5px; color: var(--text-soft); cursor: pointer; transition: .15s; }
+    .role-switch button.active { background: var(--surface); color: var(--brand); box-shadow: var(--shadow); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+    .hint code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; color: var(--text-soft); }
+
+    @media (max-width: 900px) {
+      .landing { grid-template-columns: 1fr; }
+      .hero { padding: 36px 28px; }
+      .hero h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="landing">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="brand">
+        <div class="logo">✚</div>
+        <div>MediSlot<small>Clinical Scheduling</small></div>
+      </div>
+      <div class="hero-body">
+        <h1>Smarter scheduling for modern clinics.</h1>
+        <p class="lead">Book, manage, and track appointments in seconds. Real-time availability, no double-booking, and a clean workflow for patients and staff alike.</p>
+        <div class="feature-list">
+          <div><span class="tick">✓</span> Real-time slot availability</div>
+          <div><span class="tick">✓</span> Patient self-service booking &amp; rescheduling</div>
+          <div><span class="tick">✓</span> Staff dashboard with analytics &amp; audit log</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="statAppts">—</b><span>Appointments</span></div>
+          <div class="stat"><b id="statProv">—</b><span>Providers</span></div>
+          <div class="stat"><b>24/7</b><span>Online booking</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Login panel -->
+    <section class="panel">
+      <div class="panel-inner">
+        <h2 style="font-size:22px;margin-bottom:6px;">Welcome back</h2>
+        <p class="soft" style="margin-bottom:20px;font-size:14px;">Choose how you'd like to sign in.</p>
+
+        <div class="role-switch" id="roleSwitch">
+          <button data-role="patient" class="active">👤 Patient</button>
+          <button data-role="staff">🩺 Admin / Staff</button>
+        </div>
+
+        <!-- Patient form -->
+        <form id="patientForm">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="pEmail" placeholder="you@example.com" value="patient@demo.com" required />
+          </div>
+          <div class="field">
+            <label>Full name</label>
+            <input type="text" id="pName" placeholder="Your name" value="Jordan Rivera" required />
+          </div>
+          <button class="btn primary block" type="submit">Continue to booking →</button>
+          <p class="hint">New here? Just enter your details — an account is created automatically.</p>
+        </form>
+
+        <!-- Staff form -->
+        <form id="staffForm" class="hide">
+          <div class="field">
+            <label>Staff ID / Email</label>
+            <input type="text" id="sId" placeholder="staff@clinic.com" value="admin@medislot.com" required />
+          </div>
+          <div class="field">
+            <label>Access code</label>
+            <input type="password" id="sPass" placeholder="••••••" value="admin123" required />
+          </div>
+          <button class="btn primary block" type="submit">Sign in to console →</button>
+          <p class="hint">Demo access: <code>admin@medislot.com</code> / <code>admin123</code></p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    // Populate hero stats
+    document.getElementById("statAppts").textContent = Store.getAppointments().length;
+    document.getElementById("statProv").textContent = Store.getProviders().length;
+
+    // Role switch
+    const roleSwitch = document.getElementById("roleSwitch");
+    const patientForm = document.getElementById("patientForm");
+    const staffForm = document.getElementById("staffForm");
+    roleSwitch.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-role]");
+      if (!btn) return;
+      [...roleSwitch.children].forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const role = btn.dataset.role;
+      patientForm.classList.toggle("hide", role !== "patient");
+      staffForm.classList.toggle("hide", role !== "staff");
+    });
+
+    // Patient login (creates account if new)
+    patientForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("pEmail").value.trim();
+      const name = document.getElementById("pName").value.trim();
+      if (!email || !name) return;
+      let user = Store.getUserByEmail(email);
+      if (!user) {
+        user = Store.saveUser({ name, email, phone: "", dob: "", role: "patient" });
+      } else if (user.name !== name) {
+        user.name = name; Store.saveUser(user);
+      }
+      Store.session.set({ role: "patient", userId: user.id, name: user.name });
+      Store.log("login", `Patient signed in: ${user.name}`);
+      location.href = "patient.html";
+    });
+
+    // Staff login (demo credentials)
+    staffForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("sId").value.trim();
+      const pass = document.getElementById("sPass").value;
+      if (pass !== "admin123") {
+        UI.toast("Invalid access code. Try admin123", "bad");
+        return;
+      }
+      Store.session.set({ role: "staff", name: id.split("@")[0] || "Staff" });
+      Store.log("login", `Staff signed in: ${id}`);
+      location.href = "admin.html";
+    });
+  </script>
+</body>
+</html>

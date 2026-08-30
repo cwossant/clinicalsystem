@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSlot — Patient Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .topbar {
+      position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 16px;
+    }
+    .topbar .nav { display: flex; gap: 4px; margin-left: 16px; }
+    .topbar .nav button {
+      border: none; background: transparent; padding: 8px 14px; border-radius: 10px; font: inherit;
+      font-weight: 600; font-size: 13.5px; color: var(--text-soft); cursor: pointer;
+    }
+    .topbar .nav button.active { background: var(--brand-soft); color: var(--brand-700); }
+    .user-chip { display: flex; align-items: center; gap: 10px; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 26px 24px 60px; }
+    .page-head { margin-bottom: 22px; }
+    .page-head h1 { font-size: 26px; }
+    .page-head p { color: var(--text-soft); margin-top: 4px; }
+
+    /* booking wizard */
+    .steps { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+    .step { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .step .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); font-size: 12px; }
+    .step.active { color: var(--brand); }
+    .step.active .n { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .step.done .n { background: var(--green); color: #fff; border-color: var(--green); }
+    .step .arrow { color: var(--border); }
+
+    .provider-grid, .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px; }
+    .pick {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; background: var(--surface);
+      transition: .15s; display: flex; gap: 12px; align-items: center;
+    }
+    .pick:hover { border-color: var(--brand); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .pick.selected { border-color: var(--brand); background: var(--brand-soft); }
+    .pick .meta b { display: block; font-size: 14.5px; }
+    .pick .meta span { font-size: 12.5px; color: var(--text-soft); }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px,1fr)); gap: 10px; }
+    .slot {
+      padding: 11px 8px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--surface);
+      font-weight: 600; font-size: 13.5px; cursor: pointer; text-align: center; transition: .12s;
+    }
+    .slot:hover:not(.taken) { border-color: var(--brand); color: var(--brand); }
+    .slot.selected { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .slot.taken { background: var(--surface-2); color: var(--muted); cursor: not-allowed; text-decoration: line-through; opacity: .7; }
+
+    .appt-card { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin-bottom: 12px; }
+    .appt-card .when { text-align: center; min-width: 66px; }
+    .appt-card .when b { display: block; font-size: 20px; }
+    .appt-card .when span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .appt-card .bar { width: 4px; align-self: stretch; border-radius: 4px; }
+
+    @media (max-width: 640px) {
+      .topbar .nav button { padding: 8px 10px; }
+      .appt-card { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">✚</div><div>MediSlot<small>Patient Portal</small></div></div>
+    <nav class="nav" id="nav">
+      <button data-view="book" class="active">Book</button>
+      <button data-view="appts">My Appointments</button>
+      <button data-view="profile">Profile</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="user-chip">
+      <div class="avatar" id="avatar" style="width:34px;height:34px;border-radius:10px;font-size:13px;"></div>
+      <div class="small"><b id="uName"></b><div class="muted" id="uEmail" style="font-size:11.5px;"></div></div>
+      <button class="btn ghost sm" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- BOOK VIEW -->
+    <section id="view-book">
+      <div class="page-head">
+        <h1>Book an appointment</h1>
+        <p>Choose a provider, pick a service, then select an available time.</p>
+      </div>
+
+      <div class="steps" id="steps">
+        <div class="step active" data-s="1"><span class="n">1</span> Provider <span class="arrow">›</span></div>
+        <div class="step" data-s="2"><span class="n">2</span> Service <span class="arrow">›</span></div>
+        <div class="step" data-s="3"><span class="n">3</span> Date &amp; Time <span class="arrow">›</span></div>
+        <div class="step" data-s="4"><span class="n">4</span> Confirm</div>
+      </div>
+
+      <!-- step 1 -->
+      <div class="card" id="s1">
+        <h3 class="card-title">Select a provider</h3>
+        <div class="provider-grid" id="providerGrid" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- step 2 -->
+      <div class="card hide" id="s2">
+        <div class="row between center"><h3 class="card-title">Choose a service</h3><button class="btn ghost sm" data-back="1">← Back</button></div>
+        <div class="service-grid" id="serviceGrid" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="card hide" id="s3">
+        <div class="row between center"><h3 class="card-title">Pick a date &amp; time</h3><button class="btn ghost sm" data-back="2">← Back</button></div>
+        <div class="field" style="max-width:240px;margin-top:14px;">
+          <label>Date</label>
+          <input type="date" id="dateInput" />
+        </div>
+        <div id="slotArea"></div>
+      </div>
+
+      <!-- step 4 -->
+      <div class="card hide" id="s4">
+        <div class="row between center"><h3 class="card-title">Confirm your booking</h3><button class="btn ghost sm" data-back="3">← Back</button></div>
+        <div id="summary" style="margin-top:14px;"></div>
+        <div class="field" style="margin-top:14px;">
+          <label>Reason / notes (optional)</label>
+          <textarea id="notes" placeholder="Briefly describe your reason for the visit"></textarea>
+        </div>
+        <button class="btn primary block" id="confirmBtn">Confirm appointment</button>
+      </div>
+    </section>
+
+    <!-- APPTS VIEW -->
+    <section id="view-appts" class="hide">
+      <div class="page-head"><h1>My appointments</h1><p>Upcoming and past visits. You can reschedule or cancel upcoming ones.</p></div>
+      <div id="apptList"></div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="hide">
+      <div class="page-head"><h1>My profile</h1><p>Keep your contact details up to date.</p></div>
+      <div class="card" style="max-width:520px;">
+        <div class="field"><label>Full name</label><input id="prfName" /></div>
+        <div class="field"><label>Email</label><input id="prfEmail" type="email" /></div>
+        <div class="field"><label>Phone</label><input id="prfPhone" placeholder="(555) 000-0000" /></div>
+        <div class="field"><label>Date of birth</label><input id="prfDob" type="date" /></div>
+        <button class="btn primary" id="saveProfile">Save changes</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/patient.js"></script>
+</body>
+</html>
